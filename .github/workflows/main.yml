@@ -30,7 +30,7 @@ jobs:
         run: |
           rm -rf "${TMPDIR}/sileo"
           xcodebuild -resolvePackageDependencies -project Sileo.xcodeproj -scheme Sileo -derivedDataPath "${TMPDIR}/sileo"
-          find "${TMPDIR}/sileo/SourcePackages/checkouts/Alderis/Alderis" -name "*.swift" -exec sed -i '' -E 's/\bvar tab:/var pickerTab:/g; s/\.tab\b/.pickerTab/g' {} +
+          find "${TMPDIR}/sileo/SourcePackages/checkouts/Alderis/Alderis" -name "*.swift" -exec perl -pi -e 's/\bvar tab\b/var pickerTab/g; s/\.tab\b/.pickerTab/g' {} +
 
       - name: Build MEPush (.deb)
         run: |
