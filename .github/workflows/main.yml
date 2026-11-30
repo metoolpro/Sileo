@@ -11,6 +11,11 @@ jobs:
     name: Build MEPush (iphoneos-arm64)
     runs-on: macos-15-intel
     steps:
+      - name: Xcode Setup
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '15.4'
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -23,7 +28,7 @@ jobs:
 
       - name: Build MEPush (.deb)
         run: |
-          make clean package NIGHTLY=1 DEBUG=0 ALL_BOOTSTRAPS=1 SILEO_PLATFORM=iphoneos-arm64 CODE_SIGNING_ALLOWED=NO
+          make clean package NIGHTLY=0 DEBUG=0 ALL_BOOTSTRAPS=1 SILEO_PLATFORM=iphoneos-arm64 CODE_SIGNING_ALLOWED=NO
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
