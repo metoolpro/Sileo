@@ -43,13 +43,13 @@ class SileoThemeManager: NSObject {
         themeList.append(lightTheme)
 
         let darkTheme = SileoTheme(name: String(localizationKey: "Sileo_Dark"), interfaceStyle: .dark)
-        darkTheme.backgroundColor = UIColor(red: 28/255, green: 28/255, blue: 30/255, alpha: 1)
-        darkTheme.secondaryBackgroundColor = UIColor(white: 60/255, alpha: 1)
+        darkTheme.backgroundColor = UIColor(red: 13/255, green: 13/255, blue: 13/255, alpha: 1)
+        darkTheme.secondaryBackgroundColor = UIColor(red: 20/255, green: 20/255, blue: 20/255, alpha: 1)
         darkTheme.labelColor = .white
-        darkTheme.highlightColor = UIColor(white: 0.2, alpha: 1)
-        darkTheme.seperatorColor = UIColor(red: 71.0/255.0, green: 71.0/255.0, blue: 73.0/255.0, alpha: 1)
-        darkTheme.headerColor = UIColor(red: 0.02, green: 0.1, blue: 0.2, alpha: 0.5)
-        darkTheme.bannerColor = UIColor(red: 0.059, green: 0.004, blue: 0, alpha: 1)
+        darkTheme.highlightColor = UIColor(red: 38/255, green: 30/255, blue: 10/255, alpha: 1)
+        darkTheme.seperatorColor = UIColor(red: 55/255, green: 45/255, blue: 20/255, alpha: 1)
+        darkTheme.headerColor = UIColor(red: 25/255, green: 20/255, blue: 8/255, alpha: 0.85)
+        darkTheme.bannerColor = UIColor(red: 20/255, green: 16/255, blue: 6/255, alpha: 1)
         themeList.append(darkTheme)
         
         if #available(iOS 13.0, *) {
@@ -78,12 +78,9 @@ class SileoThemeManager: NSObject {
             themeList.append(systemTheme)
         }
         
-        var defaultTheme = "Sileo Light"
-        if #available(iOS 13.0, *) {
-            defaultTheme = "Sileo Adaptive"
-        }
+        let defaultTheme = darkTheme.name
         
-        let fallbackColor = UIColor(red: 44/255, green: 177/255, blue: 190/255, alpha: 1)
+        let fallbackColor = UIColor(red: 1.0, green: 170/255, blue: 0.0, alpha: 1)
         if let archivedData = UserDefaults.standard.value(forKey: "tintColor") as? Data {
             let unarchivedData = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(archivedData) as? UIColor
             self.tintColor = unarchivedData ?? fallbackColor
