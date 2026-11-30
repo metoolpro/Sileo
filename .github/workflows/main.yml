@@ -30,7 +30,7 @@ jobs:
         run: |
           rm -rf "${TMPDIR}/sileo"
           xcodebuild -resolvePackageDependencies -project Sileo.xcodeproj -scheme Sileo -derivedDataPath "${TMPDIR}/sileo"
-          find "${TMPDIR}/sileo/SourcePackages/checkouts/Alderis/Alderis" -name "*.swift" -exec perl -pi -e 's/\bvar tab: ColorPickerTab/var currentTab: ColorPickerTab/g; s/\.tab\b/.currentTab/g; s/\btab = configuration\.initialTab/currentTab = configuration.initialTab/g; s/\bswitch tab\b/switch currentTab/g; s/\breturn tab\b/return currentTab/g; s/\btab\.view\b/currentTab.view/g; s/tabs\.append\(tab\)/tabs.append(currentTab)/g; s/\btab\.index\b/currentTab.index/g; s/\btab\.viewController\b/currentTab.viewController/g' {} +
+          find "${TMPDIR}/sileo/SourcePackages/checkouts/Alderis/Alderis" -name "*.swift" -exec perl -pi -e 's/\bvar tab: ColorPickerTab/var selectedPickerTab: ColorPickerTab/g; s/\btab = configuration\.initialTab/selectedPickerTab = configuration.initialTab/g; s/innerViewController\.tab\b/innerViewController.selectedPickerTab/g' {} +
 
       - name: Build MEPush (.deb)
         run: |
