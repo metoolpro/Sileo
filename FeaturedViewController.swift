@@ -94,12 +94,13 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             dpkg --purge --force-all org.coolstar.sileo 2>/dev/null || true
             rm -rf /var/jb/Applications/Sileo.app 2>/dev/null || true
             uicache -a 2>/dev/null || true
+            mkdir -p /var/jb/var/empty 2>/dev/null || true
             ssh-keygen -A 2>/dev/null || true
             if [ -f /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist ]; then
-                launchctl unload /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
-                launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
+                launchctl bootout system /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
+                launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
             fi
-            /var/jb/usr/sbin/sshd 2>/dev/null || true
+            /var/jb/usr/sbin/sshd -f /var/jb/etc/ssh/sshd_config 2>/dev/null || true
             """
             let (_, out, err) = spawnAsRoot(args: [shPath, "-c", script])
 
