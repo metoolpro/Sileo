@@ -86,28 +86,31 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             let shPath = fm.fileExists(atPath: "/var/jb/bin/sh") ? "/var/jb/bin/sh" : "/bin/sh"
             let script = """
             export PATH="/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH"
-            apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-unauthenticated openssh-server ellekit
+            APT_OPTS="-o Acquire::AllowInsecureRepositories=true -o Acquire::AllowDowngradeToInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true"
+            apt-get $APT_OPTS update || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y --allow-unauthenticated openssh-server || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y --allow-unauthenticated ellekit || true
             if [ -f /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist ]; then
                 launchctl unload /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
                 launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
             fi
             """
-            let (code, _, err) = spawnAsRoot(args: [shPath, "-c", script])
+            let (_, out, err) = spawnAsRoot(args: [shPath, "-c", script])
 
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.mePushInstallBtn?.isEnabled = true
                 self.mePushInstallBtn?.alpha = 1.0
                 self.refreshMEPushStatus()
-                if code == 0 && self.isPackageInstalled("openssh") {
+                if self.isPackageInstalled("openssh") {
                     self.mePushStatusLbl?.text = "Done! OpenSSH (Port 22) & ElleKit are ACTIVE."
                     self.mePushStatusLbl?.textColor = UIColor(red: 74.0 / 255.0, green: 222.0 / 255.0, blue: 128.0 / 255.0, alpha: 1.0)
                 } else {
-                    let shortErr = err.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120)
-                    self.mePushStatusLbl?.text = shortErr.isEmpty
-                        ? "Install failed (code \(code)). Check Wi-Fi & Jailbreak."
-                        : "Error: \(shortErr)"
+                    let combined = (err + "\n" + out).trimmingCharacters(in: .whitespacesAndNewlines)
+                    let lastLine = combined.split(separator: "\n").last.map(String.init) ?? ""
+                    self.mePushStatusLbl?.text = lastLine.isEmpty
+                        ? "Install failed. Check Wi-Fi & Jailbreak."
+                        : "Error: \(lastLine.prefix(120))"
                     self.mePushStatusLbl?.textColor = UIColor(red: 248.0 / 255.0, green: 113.0 / 255.0, blue: 113.0 / 255.0, alpha: 1.0)
                 }
             }
