@@ -16,6 +16,104 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
     var featuredView: FeaturedBaseView?
     var cachedData: [String: Any]?
     
+    private var mePushBadges: [String: UILabel] = [:]
+    private var mePushInstallBtn: UIButton?
+    private var mePushStatusLbl: UILabel?
+
+    private func isPackageInstalled(_ key: String) -> Bool {
+        let fm = FileManager.default
+        let paths: [String]
+        switch key {
+        case "openssh":
+            paths = ["/var/jb/usr/sbin/sshd", "/usr/sbin/sshd"]
+        case "ellekit":
+            paths = ["/var/jb/usr/lib/libellekit.dylib", "/usr/lib/libellekit.dylib"]
+        case "meioschanger":
+            paths = [
+                "/var/jb/Library/MobileSubstrate/DynamicLibraries/MEiOSChanger.dylib",
+                "/var/jb/usr/lib/TweakInject/MEiOSChanger.dylib",
+                "/Library/MobileSubstrate/DynamicLibraries/MEiOSChanger.dylib"
+            ]
+        default:
+            paths = []
+        }
+        return paths.contains { fm.fileExists(atPath: $0) }
+    }
+
+    private func refreshMEPushStatus() {
+        let gold = UIColor(red: 1.0, green: 170.0 / 255.0, blue: 0.0, alpha: 1.0)
+        let green = UIColor(red: 74.0 / 255.0, green: 222.0 / 255.0, blue: 128.0 / 255.0, alpha: 1.0)
+        let dim = UIColor(white: 0.55, alpha: 1.0)
+
+        for (key, badge) in mePushBadges {
+            let installed = isPackageInstalled(key)
+            if installed {
+                badge.text = "ACTIVE"
+                badge.textColor = green
+                badge.backgroundColor = UIColor(red: 14.0 / 255.0, green: 36.0 / 255.0, blue: 22.0 / 255.0, alpha: 1.0)
+                badge.layer.borderColor = green.withAlphaComponent(0.75).cgColor
+            } else {
+                badge.text = "MISSING"
+                badge.textColor = dim
+                badge.backgroundColor = UIColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 28.0 / 255.0, alpha: 1.0)
+                badge.layer.borderColor = dim.withAlphaComponent(0.5).cgColor
+            }
+        }
+
+        let coreReady = isPackageInstalled("openssh") && isPackageInstalled("ellekit")
+        if coreReady {
+            mePushInstallBtn?.setTitle("Reinstall / Start OpenSSH", for: .normal)
+            mePushInstallBtn?.backgroundColor = UIColor(red: 26.0 / 255.0, green: 26.0 / 255.0, blue: 26.0 / 255.0, alpha: 1.0)
+            mePushInstallBtn?.setTitleColor(gold, for: .normal)
+            mePushInstallBtn?.layer.borderWidth = 1.2
+            mePushInstallBtn?.layer.borderColor = gold.cgColor
+        } else {
+            mePushInstallBtn?.setTitle("Install OpenSSH & ElleKit", for: .normal)
+            mePushInstallBtn?.backgroundColor = gold
+            mePushInstallBtn?.setTitleColor(UIColor(red: 13.0 / 255.0, green: 13.0 / 255.0, blue: 13.0 / 255.0, alpha: 1.0), for: .normal)
+            mePushInstallBtn?.layer.borderWidth = 0
+        }
+    }
+
+    @objc private func installCorePackagesTapped() {
+        mePushInstallBtn?.isEnabled = false
+        mePushInstallBtn?.alpha = 0.65
+        mePushStatusLbl?.text = "Installing OpenSSH & ElleKit... Please wait."
+        mePushStatusLbl?.textColor = UIColor(red: 1.0, green: 170.0 / 255.0, blue: 0.0, alpha: 1.0)
+
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let fm = FileManager.default
+            let shPath = fm.fileExists(atPath: "/var/jb/bin/sh") ? "/var/jb/bin/sh" : "/bin/sh"
+            let script = """
+            export PATH="/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH"
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-unauthenticated openssh-server ellekit
+            if [ -f /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist ]; then
+                launchctl unload /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
+                launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
+            fi
+            """
+            let (code, _, err) = spawnAsRoot(args: [shPath, "-c", script])
+
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.mePushInstallBtn?.isEnabled = true
+                self.mePushInstallBtn?.alpha = 1.0
+                self.refreshMEPushStatus()
+                if code == 0 && self.isPackageInstalled("openssh") {
+                    self.mePushStatusLbl?.text = "Done! OpenSSH (Port 22) & ElleKit are ACTIVE."
+                    self.mePushStatusLbl?.textColor = UIColor(red: 74.0 / 255.0, green: 222.0 / 255.0, blue: 128.0 / 255.0, alpha: 1.0)
+                } else {
+                    let shortErr = err.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120)
+                    self.mePushStatusLbl?.text = shortErr.isEmpty
+                        ? "Install failed (code \(code)). Check Wi-Fi & Jailbreak."
+                        : "Error: \(shortErr)"
+                    self.mePushStatusLbl?.textColor = UIColor(red: 248.0 / 255.0, green: 113.0 / 255.0, blue: 113.0 / 255.0, alpha: 1.0)
+                }
+            }
+        }
+    }
+
     private func setupMEPushDashboard() {
         let gold = UIColor(red: 1.0, green: 170.0 / 255.0, blue: 0.0, alpha: 1.0)
         let cardBg = UIColor(red: 20.0 / 255.0, green: 20.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
@@ -72,18 +170,19 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         stack.addArrangedSubview(banner)
 
         let secLbl = UILabel()
-        secLbl.text = "Installed Packages"
+        secLbl.text = "System Packages"
         secLbl.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
         secLbl.textColor = UIColor(white: 1.0, alpha: 0.9)
         stack.addArrangedSubview(secLbl)
 
-        let items: [(String, String)] = [
-            ("OpenSSH", "Secure Shell daemon (Port 22)"),
-            ("ElleKit", "Tweak injection engine"),
-            ("MEiOSChanger", "Device Spoofer Tweak")
+        let items: [(String, String, String)] = [
+            ("openssh", "OpenSSH", "Secure Shell daemon (Port 22)"),
+            ("ellekit", "ElleKit", "Tweak injection engine"),
+            ("meioschanger", "MEiOSChanger", "Device Spoofer Tweak")
         ]
 
-        for (name, desc) in items {
+        mePushBadges.removeAll()
+        for (key, name, desc) in items {
             let row = UIView()
             row.backgroundColor = cardBg
             row.layer.cornerRadius = 12
@@ -104,16 +203,13 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             descLbl.translatesAutoresizingMaskIntoConstraints = false
 
             let badge = UILabel()
-            badge.text = "ACTIVE"
-            badge.font = UIFont.systemFont(ofSize: 11, weight: .bold)
-            badge.textColor = gold
+            badge.font = UIFont.systemFont(ofSize: 10, weight: .bold)
             badge.textAlignment = .center
-            badge.backgroundColor = UIColor(red: 38.0 / 255.0, green: 30.0 / 255.0, blue: 10.0 / 255.0, alpha: 1.0)
             badge.layer.cornerRadius = 12
             badge.layer.masksToBounds = true
             badge.layer.borderWidth = 1.0
-            badge.layer.borderColor = gold.withAlphaComponent(0.75).cgColor
             badge.translatesAutoresizingMaskIntoConstraints = false
+            mePushBadges[key] = badge
 
             row.addSubview(nameLbl)
             row.addSubview(descLbl)
@@ -126,11 +222,31 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
                 descLbl.topAnchor.constraint(equalTo: nameLbl.bottomAnchor, constant: 4),
                 badge.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -14),
                 badge.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-                badge.widthAnchor.constraint(equalToConstant: 72),
+                badge.widthAnchor.constraint(equalToConstant: 78),
                 badge.heightAnchor.constraint(equalToConstant: 24)
             ])
             stack.addArrangedSubview(row)
         }
+
+        let installBtn = UIButton(type: .system)
+        installBtn.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .bold)
+        installBtn.layer.cornerRadius = 12
+        installBtn.translatesAutoresizingMaskIntoConstraints = false
+        installBtn.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        installBtn.addTarget(self, action: #selector(installCorePackagesTapped), for: .touchUpInside)
+        mePushInstallBtn = installBtn
+        stack.addArrangedSubview(installBtn)
+
+        let statusLbl = UILabel()
+        statusLbl.text = "Tap button above to install OpenSSH & ElleKit"
+        statusLbl.font = UIFont.systemFont(ofSize: 12, weight: .regular)
+        statusLbl.textColor = UIColor(white: 0.65, alpha: 1.0)
+        statusLbl.textAlignment = .center
+        statusLbl.numberOfLines = 0
+        mePushStatusLbl = statusLbl
+        stack.addArrangedSubview(statusLbl)
+
+        refreshMEPushStatus()
     }
 
     override func viewDidLoad() {
