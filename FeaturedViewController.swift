@@ -187,8 +187,7 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
 
         let items: [(String, String, String)] = [
             ("openssh", "OpenSSH", "Secure Shell daemon (Port 22)"),
-            ("ellekit", "ElleKit", "Tweak injection engine"),
-            ("meioschanger", "MEiOSChanger", "Device Spoofer Tweak")
+            ("ellekit", "ElleKit", "Tweak injection engine")
         ]
 
         mePushBadges.removeAll()
@@ -238,6 +237,12 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             stack.addArrangedSubview(row)
         }
 
+        let bottomStack = UIStackView()
+        bottomStack.axis = .vertical
+        bottomStack.spacing = 10
+        bottomStack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(bottomStack)
+
         let installBtn = UIButton(type: .system)
         installBtn.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .bold)
         installBtn.layer.cornerRadius = 12
@@ -245,7 +250,7 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         installBtn.heightAnchor.constraint(equalToConstant: 48).isActive = true
         installBtn.addTarget(self, action: #selector(installCorePackagesTapped), for: .touchUpInside)
         mePushInstallBtn = installBtn
-        stack.addArrangedSubview(installBtn)
+        bottomStack.addArrangedSubview(installBtn)
 
         let statusLbl = UILabel()
         statusLbl.text = "Tap button above to install OpenSSH & ElleKit"
@@ -254,7 +259,13 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         statusLbl.textAlignment = .center
         statusLbl.numberOfLines = 0
         mePushStatusLbl = statusLbl
-        stack.addArrangedSubview(statusLbl)
+        bottomStack.addArrangedSubview(statusLbl)
+
+        NSLayoutConstraint.activate([
+            bottomStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            bottomStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            bottomStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        ])
 
         refreshMEPushStatus()
     }
