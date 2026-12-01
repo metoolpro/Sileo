@@ -90,12 +90,17 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             apt-get $APT_OPTS update || true
             DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS -f install -y || true
             DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS dist-upgrade -y || true
-            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y openssh openssh-server || true
-            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y ellekit || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y openssh openssh-server ellekit ldid || true
+            dpkg --purge --force-all org.coolstar.sileo 2>/dev/null || true
+            rm -rf /var/jb/Applications/Sileo.app 2>/dev/null || true
+            uicache -a 2>/dev/null || true
+            mkdir -p /var/jb/var/empty 2>/dev/null || true
+            ssh-keygen -A 2>/dev/null || true
             if [ -f /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist ]; then
-                launchctl unload /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
-                launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
+                launchctl bootout system /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
+                launchctl bootstrap system /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
             fi
+            /var/jb/usr/sbin/sshd -f /var/jb/etc/ssh/sshd_config 2>/dev/null || true
             """
             let (_, out, err) = spawnAsRoot(args: [shPath, "-c", script])
 
@@ -182,8 +187,7 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
 
         let items: [(String, String, String)] = [
             ("openssh", "OpenSSH", "Secure Shell daemon (Port 22)"),
-            ("ellekit", "ElleKit", "Tweak injection engine"),
-            ("meioschanger", "MEiOSChanger", "Device Spoofer Tweak")
+            ("ellekit", "ElleKit", "Tweak injection engine")
         ]
 
         mePushBadges.removeAll()
@@ -233,6 +237,12 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             stack.addArrangedSubview(row)
         }
 
+        let bottomStack = UIStackView()
+        bottomStack.axis = .vertical
+        bottomStack.spacing = 10
+        bottomStack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(bottomStack)
+
         let installBtn = UIButton(type: .system)
         installBtn.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .bold)
         installBtn.layer.cornerRadius = 12
@@ -240,7 +250,7 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         installBtn.heightAnchor.constraint(equalToConstant: 48).isActive = true
         installBtn.addTarget(self, action: #selector(installCorePackagesTapped), for: .touchUpInside)
         mePushInstallBtn = installBtn
-        stack.addArrangedSubview(installBtn)
+        bottomStack.addArrangedSubview(installBtn)
 
         let statusLbl = UILabel()
         statusLbl.text = "Tap button above to install OpenSSH & ElleKit"
@@ -249,7 +259,13 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         statusLbl.textAlignment = .center
         statusLbl.numberOfLines = 0
         mePushStatusLbl = statusLbl
-        stack.addArrangedSubview(statusLbl)
+        bottomStack.addArrangedSubview(statusLbl)
+
+        NSLayoutConstraint.activate([
+            bottomStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            bottomStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            bottomStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        ])
 
         refreshMEPushStatus()
     }
