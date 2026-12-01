@@ -30,6 +30,7 @@ jobs:
         run: |
           rm -rf "${TMPDIR}/sileo"
           perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = 11\.0;/IPHONEOS_DEPLOYMENT_TARGET = 12.0;/g' Sileo.xcodeproj/project.pbxproj
+          perl -pi -e 's/#include <ctype\.h>/#include <ctype.h>\n#include <stdint.h>/; s/\buint epoch;/unsigned int epoch;/' "Sileo/Backend/C Contrib/dpkgversion.h"
           xcodebuild -resolvePackageDependencies -project Sileo.xcodeproj -scheme Sileo -derivedDataPath "${TMPDIR}/sileo"
           find "${TMPDIR}/sileo/SourcePackages/checkouts/Alderis/Alderis" -name "*.swift" -exec perl -pi -e 's/\bvar tab: ColorPickerTab/var selectedPickerTab: ColorPickerTab/g; s/\btab = configuration\.initialTab/selectedPickerTab = configuration.initialTab/g; s/innerViewController\.tab\b/innerViewController.selectedPickerTab/g' {} +
 
