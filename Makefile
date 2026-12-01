@@ -122,16 +122,16 @@ export EXPANDED_CODE_SIGN_IDENTITY_NAME =
 STRIP = xcrun strip
 
 ifneq ($(MAC), 1)
-export PRODUCT_BUNDLE_IDENTIFIER = "org.coolstar.SileoStore"
-SILEO_ID   = org.coolstar.sileo
+export PRODUCT_BUNDLE_IDENTIFIER = "com.mefarm.mepush"
+SILEO_ID   = com.mefarm.mepush
 else
-export PRODUCT_BUNDLE_IDENTIFIER = "sileo"
-SILEO_ID   = sileo
+export PRODUCT_BUNDLE_IDENTIFIER = "mepush"
+SILEO_ID   = mepush
 endif
-export DISPLAY_NAME = "Sileo"
+export DISPLAY_NAME = "MEPush"
 ICON = https:\/\/getsileo.app\/img\/icon.png
-SILEO_NAME = Sileo
-SILEO_APP  = Sileo.app
+SILEO_NAME = MEPush
+SILEO_APP  = MEPush.app
 SILEO_VERSION = $$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" $(SILEO_STAGE_DIR)/$(PREFIX)/Applications/$(SILEO_APP)/$(CONTENTS)Info.plist)
 
 

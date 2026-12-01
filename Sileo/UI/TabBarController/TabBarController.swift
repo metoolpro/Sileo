@@ -34,11 +34,13 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
                                                name: SileoThemeManager.sileoChangedThemeNotification,
                                                object: nil)
         updateSileoColors()
+        tabBar.isHidden = true
     }
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         
+        tabBar.isHidden = true
         self.updatePopup()
     }
     

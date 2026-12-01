@@ -16,10 +16,132 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
     var featuredView: FeaturedBaseView?
     var cachedData: [String: Any]?
     
+    private func setupMEPushDashboard() {
+        let gold = UIColor(red: 1.0, green: 170.0 / 255.0, blue: 0.0, alpha: 1.0)
+        let cardBg = UIColor(red: 20.0 / 255.0, green: 20.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
+        let borderCol = UIColor(red: 55.0 / 255.0, green: 45.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
+
+        view.backgroundColor = UIColor(red: 13.0 / 255.0, green: 13.0 / 255.0, blue: 13.0 / 255.0, alpha: 1.0)
+
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20)
+        ])
+
+        let titleLbl = UILabel()
+        titleLbl.text = "MEPush"
+        titleLbl.font = UIFont.systemFont(ofSize: 30, weight: .bold)
+        titleLbl.textColor = .white
+        stack.addArrangedSubview(titleLbl)
+
+        let banner = UIView()
+        banner.backgroundColor = UIColor(red: 20.0 / 255.0, green: 16.0 / 255.0, blue: 6.0 / 255.0, alpha: 1.0)
+        banner.layer.cornerRadius = 16
+        banner.layer.borderWidth = 1.2
+        banner.layer.borderColor = gold.withAlphaComponent(0.75).cgColor
+        banner.translatesAutoresizingMaskIntoConstraints = false
+
+        let bannerTitle = UILabel()
+        bannerTitle.text = "MEFARM Repository"
+        bannerTitle.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        bannerTitle.textColor = gold
+        bannerTitle.translatesAutoresizingMaskIntoConstraints = false
+
+        let bannerSub = UILabel()
+        bannerSub.text = "Dark & Gold iOS Environment"
+        bannerSub.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+        bannerSub.textColor = UIColor(white: 1.0, alpha: 0.85)
+        bannerSub.translatesAutoresizingMaskIntoConstraints = false
+
+        banner.addSubview(bannerTitle)
+        banner.addSubview(bannerSub)
+        NSLayoutConstraint.activate([
+            bannerTitle.leadingAnchor.constraint(equalTo: banner.leadingAnchor, constant: 18),
+            bannerTitle.topAnchor.constraint(equalTo: banner.topAnchor, constant: 18),
+            bannerSub.leadingAnchor.constraint(equalTo: banner.leadingAnchor, constant: 18),
+            bannerSub.topAnchor.constraint(equalTo: bannerTitle.bottomAnchor, constant: 6),
+            bannerSub.bottomAnchor.constraint(equalTo: banner.bottomAnchor, constant: -18)
+        ])
+        stack.addArrangedSubview(banner)
+
+        let secLbl = UILabel()
+        secLbl.text = "Installed Packages"
+        secLbl.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        secLbl.textColor = UIColor(white: 1.0, alpha: 0.9)
+        stack.addArrangedSubview(secLbl)
+
+        let items: [(String, String)] = [
+            ("OpenSSH", "Secure Shell daemon (Port 22)"),
+            ("ElleKit", "Tweak injection engine"),
+            ("MEiOSChanger", "Device Spoofer Tweak")
+        ]
+
+        for (name, desc) in items {
+            let row = UIView()
+            row.backgroundColor = cardBg
+            row.layer.cornerRadius = 12
+            row.layer.borderWidth = 1.0
+            row.layer.borderColor = borderCol.cgColor
+            row.translatesAutoresizingMaskIntoConstraints = false
+
+            let nameLbl = UILabel()
+            nameLbl.text = name
+            nameLbl.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+            nameLbl.textColor = .white
+            nameLbl.translatesAutoresizingMaskIntoConstraints = false
+
+            let descLbl = UILabel()
+            descLbl.text = desc
+            descLbl.font = UIFont.systemFont(ofSize: 12, weight: .regular)
+            descLbl.textColor = UIColor(white: 0.68, alpha: 1.0)
+            descLbl.translatesAutoresizingMaskIntoConstraints = false
+
+            let badge = UILabel()
+            badge.text = "ACTIVE"
+            badge.font = UIFont.systemFont(ofSize: 11, weight: .bold)
+            badge.textColor = gold
+            badge.textAlignment = .center
+            badge.backgroundColor = UIColor(red: 38.0 / 255.0, green: 30.0 / 255.0, blue: 10.0 / 255.0, alpha: 1.0)
+            badge.layer.cornerRadius = 12
+            badge.layer.masksToBounds = true
+            badge.layer.borderWidth = 1.0
+            badge.layer.borderColor = gold.withAlphaComponent(0.75).cgColor
+            badge.translatesAutoresizingMaskIntoConstraints = false
+
+            row.addSubview(nameLbl)
+            row.addSubview(descLbl)
+            row.addSubview(badge)
+            NSLayoutConstraint.activate([
+                row.heightAnchor.constraint(equalToConstant: 66),
+                nameLbl.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 16),
+                nameLbl.topAnchor.constraint(equalTo: row.topAnchor, constant: 13),
+                descLbl.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 16),
+                descLbl.topAnchor.constraint(equalTo: nameLbl.bottomAnchor, constant: 4),
+                badge.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -14),
+                badge.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+                badge.widthAnchor.constraint(equalToConstant: 72),
+                badge.heightAnchor.constraint(equalToConstant: 24)
+            ])
+            stack.addArrangedSubview(row)
+        }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        self.title = String(localizationKey: "Featured_Page")
+        self.title = "MEPush"
+        self.navigationController?.setNavigationBarHidden(true, animated: false)
+        self.scrollView?.isHidden = true
+        self.activityIndicatorView?.isHidden = true
+        self.setupMEPushDashboard()
+        return
         self.navigationController?.tabBarItem._setInternalTitle(String(localizationKey: "Featured_Page"))
         
         self.setupProfileButton()
