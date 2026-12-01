@@ -26,18 +26,24 @@ jobs:
           brew install ldid dpkg gnu-tar zstd xz
           echo "$(brew --prefix gnu-tar)/libexec/gnubin:$(brew --prefix)/bin" >> $GITHUB_PATH
 
-      - name: Resolve & Patch Alderis for Xcode 16
+      - name: Resolve & Patch Dependencies for Xcode 16
         run: |
           rm -rf "${TMPDIR}/sileo"
+          perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = 11\.0;/IPHONEOS_DEPLOYMENT_TARGET = 12.0;/g' Sileo.xcodeproj/project.pbxproj
           xcodebuild -resolvePackageDependencies -project Sileo.xcodeproj -scheme Sileo -derivedDataPath "${TMPDIR}/sileo"
           find "${TMPDIR}/sileo/SourcePackages/checkouts/Alderis/Alderis" -name "*.swift" -exec perl -pi -e 's/\bvar tab: ColorPickerTab/var selectedPickerTab: ColorPickerTab/g; s/\btab = configuration\.initialTab/selectedPickerTab = configuration.initialTab/g; s/innerViewController\.tab\b/innerViewController.selectedPickerTab/g' {} +
 
-      - name: Build MEPush (.deb)
+      - name: Build MEPush (.deb & .ipa)
         run: |
           make package NIGHTLY=0 DEBUG=0 ALL_BOOTSTRAPS=1 SILEO_PLATFORM=iphoneos-arm64 DISPLAY_NAME="MEPush" CODE_SIGNING_ALLOWED=NO
+          mkdir -p "${TMPDIR}/ipa_build/Payload"
+          cp -R "${TMPDIR}/sileo/stage/var/jb/Applications/"*.app "${TMPDIR}/ipa_build/Payload/"
+          (cd "${TMPDIR}/ipa_build" && zip -qr "${GITHUB_WORKSPACE}/packages/MEPush.ipa" Payload)
 
-      - name: Upload Artifact
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: MEPush-deb
-          path: packages/*.deb
+          name: MEPush-builds
+          path: |
+            packages/*.deb
+            packages/MEPush.ipa
