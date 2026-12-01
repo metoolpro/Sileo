@@ -86,10 +86,12 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             let shPath = fm.fileExists(atPath: "/var/jb/bin/sh") ? "/var/jb/bin/sh" : "/bin/sh"
             let script = """
             export PATH="/var/jb/usr/bin:/var/jb/usr/sbin:/var/jb/bin:/var/jb/sbin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH"
-            APT_OPTS="-o Acquire::AllowInsecureRepositories=true -o Acquire::AllowDowngradeToInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true"
+            APT_OPTS="-o Acquire::AllowInsecureRepositories=true -o Acquire::AllowDowngradeToInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef"
             apt-get $APT_OPTS update || true
-            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y --allow-unauthenticated openssh-server || true
-            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y --allow-unauthenticated ellekit || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS -f install -y || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS dist-upgrade -y || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y openssh openssh-server || true
+            DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS install -y ellekit || true
             if [ -f /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist ]; then
                 launchctl unload /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
                 launchctl load -w /var/jb/Library/LaunchDaemons/com.openssh.sshd.plist 2>/dev/null || true
